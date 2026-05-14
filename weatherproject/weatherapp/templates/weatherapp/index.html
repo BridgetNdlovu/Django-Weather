@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div id="bg-img"></div>
+<div class="overlay"></div>
+
+<div class="container">
+
+    <h1>Weather App</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="search-row">
+            <input type="text" name="city" placeholder="Enter City...">
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if weather %}
+    <div class="weather-card">
+
+        <div class="glass-panel left-panel">
+            <h2>{{ weather.temperature }}°C</h2>
+            <h3>{{ weather.city }}</h3>
+            <div class="day-date">{{ weather.date }}</div>
+        </div>
+
+        <div class="glass-panel right-panel">
+
+            <div class="icon">
+                <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png">
+            </div>
+
+            <div class="description">
+                {{ weather.description }}
+            </div>
+
+            <div class="extra-info">
+
+                <div class="info-item">
+                    <span class="label">Humidity</span>
+                    <span class="value">{{ weather.humidity }}%</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="label">Wind</span>
+                    <span class="value">{{ weather.wind_speed }} m/s</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+const cityBackgrounds = {
+    'victoria falls': 'https://images.unsplash.com/photo-1678714001094-ba90abd57fec?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8VmljdG9yaWElMjBmYWxsc3xlbnwwfHwwfHx8MA%3D%3D',
+    'harare': 'https://media.istockphoto.com/id/516323756/photo/dusk-view-of-downtown-harare-zimbabwe.webp?a=1&b=1&s=612x612&w=0&k=20&c=oRHKZA1pahHlrfRCnEQEwHcsXU-gmZOzV-GPG_QcwBc=',
+    'london': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1600&q=80',
+    'paris': 'https://images.unsplash.com/photo-1549144511-f099e773c147?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGFyaXN8ZW58MHx8MHx8fDA%3D'
+};
+
+const city = "{{ weather.city|default:'' }}".toLowerCase().trim();
+
+let bg = cityBackgrounds[city];
+
+if (!bg) {
+    bg = 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1600&q=80';
+}
+
+document.getElementById('bg-img').style.backgroundImage = `url('${bg}')`;
+</script>
+
+</body>
+</html>
